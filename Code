@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rushikesh Jogi | Interactive Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+
+        /* Chart Container Utilities */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%; 
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+
+        .code-block {
+            background-color: #1e293b;
+            color: #a5b4fc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            overflow-x: auto;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+
+    <!-- Chosen Palette: Modern Tech Blue (Inter/JetBrains Mono fonts) for a clean, developer-centric look. -->
+    <!-- Application Structure Plan: 
+         1. Layout: Sidebar navigation + Main Content Area.
+         2. Sections: Dashboard, Tech Stack, Projects, Education, and a "Dev Mode" JSON view.
+         3. Fix: Updated LinkedIn URL to use the handle @Rushikesh024 found in the resume.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex overflow-hidden selection:bg-brand-100">
+
+    <!-- Sidebar Navigation -->
+    <aside class="hidden md:flex w-64 flex-col bg-white border-r border-slate-200 shadow-sm z-20">
+        <div class="p-6 border-b border-slate-100 flex items-center space-x-3">
+            <div class="w-10 h-10 rounded bg-brand-600 flex items-center justify-center text-white font-bold text-xl">RJ</div>
+            <div>
+                <h1 class="font-bold text-slate-900 leading-tight">Rushikesh Jogi</h1>
+                <p class="text-xs text-slate-500">CSE Undergraduate</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1">
+            <button onclick="router.navigate('dashboard')" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-colors group active-nav" data-target="dashboard">
+                <i class="fa-solid fa-chart-line w-5 text-center group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Dashboard</span>
+            </button>
+            <button onclick="router.navigate('skills')" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-colors group" data-target="skills">
+                <i class="fa-solid fa-code w-5 text-center group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Tech Stack</span>
+            </button>
+            <button onclick="router.navigate('projects')" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-colors group" data-target="projects">
+                <i class="fa-solid fa-layer-group w-5 text-center group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Projects</span>
+            </button>
+            <button onclick="router.navigate('education')" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-colors group" data-target="education">
+                <i class="fa-solid fa-graduation-cap w-5 text-center group-hover:scale-110 transition-transform"></i>
+                <span class="font-medium">Education & Certs</span>
+            </button>
+            <button onclick="router.navigate('dev-mode')" class="nav-item w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-brand-600 transition-colors group mt-8 border-t border-slate-100 pt-4" data-target="dev-mode">
+                <i class="fa-solid fa-database w-5 text-center group-hover:scale-110 transition-transform text-amber-500"></i>
+                <span class="font-medium">Backend Data</span>
+                <span class="ml-auto text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-mono">JSON</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+            <div class="bg-brand-50 rounded-lg p-3">
+                <p class="text-xs font-semibold text-brand-900 mb-1">Status</p>
+                <div class="flex items-center space-x-2">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    <span class="text-xs text-brand-700">Open to Work</span>
+                </div>
+            </div>
+            <div class="mt-4 flex justify-center space-x-4" id="sidebar-socials">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto relative bg-slate-50/50">
+        <!-- Mobile Header -->
+        <div class="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between sticky top-0 z-30">
+            <div class="font-bold text-slate-900">Rushikesh Jogi</div>
+            <button id="mobile-menu-btn" class="text-slate-600 focus:outline-none">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-nav" class="hidden fixed inset-0 z-40 bg-white md:hidden flex-col">
+            <div class="p-4 flex justify-between border-b border-slate-100">
+                <span class="font-bold">Menu</span>
+                <button id="close-mobile-nav" class="text-slate-500"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-4 space-y-2">
+                <button onclick="router.navigate('dashboard'); toggleMobileNav()" class="w-full text-left p-3 rounded hover:bg-slate-50">Dashboard</button>
+                <button onclick="router.navigate('skills'); toggleMobileNav()" class="w-full text-left p-3 rounded hover:bg-slate-50">Tech Stack</button>
+                <button onclick="router.navigate('projects'); toggleMobileNav()" class="w-full text-left p-3 rounded hover:bg-slate-50">Projects</button>
+                <button onclick="router.navigate('education'); toggleMobileNav()" class="w-full text-left p-3 rounded hover:bg-slate-50">Education</button>
+                <button onclick="router.navigate('dev-mode'); toggleMobileNav()" class="w-full text-left p-3 rounded hover:bg-slate-50 text-amber-600 font-mono">View JSON Data</button>
+            </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto p-4 md:p-8 space-y-8 min-h-full" id="content-area">
+            <!-- Content Injected via JS -->
+        </div>
+    </main>
+
+    <script>
+        // --- UPDATED DATA STORE ---
+        const resumeData = {
+            profile: {
+                name: "Rushikesh Jogi",
+                title: "B-Tech Student in Software Engineering",
+                location: "Solapur, India",
+                summary: "Motivated and detail-oriented Software Engineering student with a strong foundation in programming and problem-solving. Seeking opportunities to apply knowledge in real-world projects and grow as a professional.",
+                socials: {
+                    linkedin: "https://linkedin.com/in/rushikesh-jogi-58956b32a", // Corrected Link
+                    github: "https://github.com/Rushikesh024",
+                    email: "rushikeshjogi24@gmail.com"
+                }
+            },
+            skills: {
+                technical: [
+                    { name: "Java", level: 85, category: "Backend" },
+                    { name: "Python", level: 80, category: "Backend" },
+                    { name: "C", level: 75, category: "System" },
+                    { name: "JavaScript", level: 70, category: "Web" },
+                    { name: "HTML/CSS", level: 90, category: "Web" },
+                    { name: "MySQL", level: 75, category: "Database" },
+                    { name: "Git/GitHub", level: 85, category: "Tools" }
+                ],
+                languages: [
+                    { name: "English", proficiency: "Fluent" },
+                    { name: "Marathi", proficiency: "Fluent" },
+                    { name: "Hindi", proficiency: "Fluent" }
+                ]
+            },
+            education: [
+                {
+                    degree: "B.Tech in Computer Science & Engineering",
+                    institution: "Walchand Institute of Technology, Solapur",
+                    period: "Aug 2023 - Aug 2027",
+                    details: "Currently graduating in CSE with a Minor in Electronics and Tele-Communication."
+                },
+                {
+                    degree: "SSC & HSC",
+                    institution: "JC Junior College, Karanja",
+                    period: "2019 & 2021",
+                    details: "Achieved distinct academics through the Science department."
+                }
+            ],
+            projects: [
+                {
+                    id: 1,
+                    title: "Amazon.com Homepage Clone",
+                    type: "Web Development",
+                    stack: ["HTML", "CSS"],
+                    period: "Jan 2024 - Aug 2025",
+                    description: "Recreated the Amazon homepage to master UI/UX principles, visual hierarchy, and responsive layout techniques.",
+                    features: ["Pixel-perfect UI", "Responsive Design"]
+                },
+                {
+                    id: 2,
+                    title: "Earthquake Detector",
+                    type: "Electronics",
+                    stack: ["Circuit Design", "Piezo Sensor", "Transistors"],
+                    period: "Electronics Project",
+                    description: "Developed a functional circuit using a piezoelectric sensor to convert vibrations into electrical signals.",
+                    features: ["Signal Processing", "Circuit Assembly"]
+                }
+            ],
+            certifications: [
+                "Oracle Cloud Infrastructure 2025 AI Foundations Associate",
+                "Infosys SpringBoard: C, Java & Python",
+                "GitHub & AWS Workshops Participant",
+                "Certified with 1M1B",
+                "Smart India Hackathon 2024 Team Lead"
+            ],
+            interests: ["Travelling & Exploration", "Development", "Public Speaking", "Leadership"]
+        };
+
+        // --- CHART LOGIC ---
+        let charts = {};
+
+        function renderSkillsChart() {
+            const ctx = document.getElementById('techSkillsChart');
+            if (!ctx) return;
+            if (charts.tech) charts.tech.destroy();
+            charts.tech = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: resumeData.skills.technical.map(s => s.name),
+                    datasets: [{
+                        label: 'Proficiency (%)',
+                        data: resumeData.skills.technical.map(s => s.level),
+                        backgroundColor: 'rgba(14, 165, 233, 0.7)',
+                        borderRadius: 4
+                    }]
+                },
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+        }
+
+        // --- NAVIGATION & VIEWS ---
+        const views = {
+            dashboard: () => `
+                <div class="animate-fade-in space-y-6">
+                    <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-6">
+                        <div class="w-32 h-32 bg-slate-100 rounded-full flex items-center justify-center text-4xl shadow-inner">👨‍💻</div>
+                        <div class="text-center md:text-left">
+                            <h2 class="text-3xl font-bold text-slate-900 mb-2">${resumeData.profile.name}</h2>
+                            <p class="text-lg text-slate-600 mb-4 max-w-2xl">${resumeData.profile.summary}</p>
+                            <div class="flex flex-wrap justify-center md:justify-start gap-3">
+                                <a href="${resumeData.profile.socials.linkedin}" target="_blank" class="bg-brand-600 text-white px-5 py-2.5 rounded-lg hover:bg-brand-700 transition font-medium">View LinkedIn</a>
+                                <button onclick="router.navigate('projects')" class="bg-white border border-slate-300 text-slate-700 px-5 py-2.5 rounded-lg hover:bg-slate-50 transition font-medium">Browse Projects</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                            <h3 class="font-semibold text-slate-700 mb-1">Current Branch</h3>
+                            <p class="text-xl font-bold text-slate-900">CSE (Walchand)</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                            <h3 class="font-semibold text-slate-700 mb-1">LinkedIn Handle</h3>
+                            <p class="text-xl font-bold text-brand-600">@Rushikesh024</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+                            <h3 class="font-semibold text-slate-700 mb-1">SIH 2024</h3>
+                            <p class="text-xl font-bold text-slate-900">Team Lead</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            skills: () => `
+                <div class="animate-fade-in space-y-6">
+                    <h2 class="text-2xl font-bold text-slate-900">Tech Stack Visualization</h2>
+                    <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm h-96">
+                        <canvas id="techSkillsChart"></canvas>
+                    </div>
+                </div>
+            `,
+            projects: () => `
+                <div class="animate-fade-in grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${resumeData.projects.map(p => `
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition">
+                            <span class="text-xs font-bold text-brand-600 uppercase">${p.type}</span>
+                            <h3 class="text-xl font-bold mt-1 mb-2">${p.title}</h3>
+                            <p class="text-slate-600 text-sm mb-4">${p.description}</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${p.stack.map(s => `<span class="bg-slate-50 text-slate-500 text-xs px-2 py-1 rounded border border-slate-100">${s}</span>`).join('')}
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `,
+            education: () => `
+                <div class="animate-fade-in space-y-8">
+                    <div class="space-y-6">
+                        ${resumeData.education.map(edu => `
+                            <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                                <span class="text-xs font-mono text-slate-400">${edu.period}</span>
+                                <h3 class="text-lg font-bold text-slate-900">${edu.degree}</h3>
+                                <p class="text-brand-600 font-medium">${edu.institution}</p>
+                                <p class="text-slate-600 mt-2 text-sm">${edu.details}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="bg-white p-6 rounded-xl border border-slate-100 shadow-sm">
+                        <h3 class="font-bold mb-4">Certifications</h3>
+                        <ul class="space-y-3">
+                            ${resumeData.certifications.map(c => `<li class="text-sm text-slate-700 flex gap-2"><i class="fa-solid fa-check-circle text-brand-500"></i> ${c}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `,
+            'dev-mode': () => `
+                <div class="animate-fade-in h-full flex flex-col">
+                    <div class="flex-1 bg-[#1e293b] rounded-xl overflow-hidden flex flex-col font-mono">
+                        <div class="bg-[#0f172a] p-3 text-xs text-slate-400 border-b border-slate-700">portfolio_db.json</div>
+                        <pre class="flex-1 p-6 overflow-auto text-blue-300 text-sm">${JSON.stringify(resumeData, null, 2)}</pre>
+                    </div>
+                </div>
+            `
+        };
+
+        const router = {
+            navigate: (target) => {
+                document.querySelectorAll('.nav-item').forEach(btn => {
+                    btn.classList.toggle('bg-slate-50', btn.dataset.target === target);
+                    btn.classList.toggle('text-brand-600', btn.dataset.target === target);
+                });
+                document.getElementById('content-area').innerHTML = views[target]();
+                if (target === 'skills') setTimeout(renderSkillsChart, 50);
+            }
+        };
+
+        // Mobile Nav
+        function toggleMobileNav() { document.getElementById('mobile-nav').classList.toggle('hidden'); }
+        document.getElementById('mobile-menu-btn').onclick = toggleMobileNav;
+        document.getElementById('close-mobile-nav').onclick = toggleMobileNav;
+
+        // Init Socials
+        document.addEventListener('DOMContentLoaded', () => {
+            const socialsContainer = document.getElementById('sidebar-socials');
+            socialsContainer.innerHTML = `
+                <a href="${resumeData.profile.socials.linkedin}" target="_blank" class="text-slate-400 hover:text-[#0077b5] transition-colors"><i class="fa-brands fa-linkedin text-xl"></i></a>
+                <a href="${resumeData.profile.socials.github}" target="_blank" class="text-slate-400 hover:text-black transition-colors"><i class="fa-brands fa-github text-xl"></i></a>
+                <a href="${resumeData.profile.socials.email}" class="text-slate-400 hover:text-red-500 transition-colors"><i class="fa-solid fa-envelope text-xl"></i></a>
+            `;
+            router.navigate('dashboard');
+        });
+    </script>
+</body>
+</html>
